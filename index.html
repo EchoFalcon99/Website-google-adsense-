@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Image Tools Website</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 0;
+}
+header {
+    background-color: #1a73e8;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+h1 {
+    margin: 0;
+    font-size: 24px;
+}
+.container {
+    max-width: 800px;
+    margin: 20px auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+input[type="file"] {
+    display: block;
+    margin: 15px 0;
+}
+button {
+    padding: 10px 20px;
+    background-color: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover {
+    background-color: #155cb0;
+}
+img {
+    max-width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+.ad-placeholder {
+    background-color: #ccc;
+    text-align: center;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 5px;
+    font-size: 18px;
+    color: #555;
+}
+.tool-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>AI Image Tools Website</h1>
+</header>
+
+<div class="container">
+    <h2>Upload Your Image</h2>
+    <input type="file" id="imageInput" accept="image/*">
+    <div class="tool-buttons">
+        <button onclick="applyEnhance()">Enhance</button>
+        <button onclick="applyFilter()">Filter</button>
+        <button onclick="applyResize()">Resize</button>
+    </div>
+    <div class="ad-placeholder">
+        <!-- AdSense code goes here -->
+        Your Ad will appear here
+    </div>
+    <h3>Result:</h3>
+    <canvas id="canvas"></canvas>
+    <br>
+    <button id="downloadBtn" style="display:none;" onclick="downloadImage()">Download Enhanced Image</button>
+</div>
+
+<script>
+let imageFile;
+const input = document.getElementById('imageInput');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const downloadBtn = document.getElementById('downloadBtn');
+
+input.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    imageFile = file;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+            canvas.width = img.width > 800 ? 800 : img.width;
+            canvas.height = img.height * (canvas.width / img.width);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            downloadBtn.style.display = "none";
+        }
+        img.src = event.target.result;
+    }
+    reader.readAsDataURL(file);
+});
+
+function applyEnhance() {
+    if(!imageFile) { alert("Please upload an image first"); return; }
+    // Demo enhancement: increase brightness
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    let data = imageData.data;
+    for(let i=0; i<data.length; i+=4){
+        data[i] = Math.min(255, data[i]+30);      // R
+        data[i+1] = Math.min(255, data[i+1]+30);  // G
+        data[i+2] = Math.min(255, data[i+2]+30);  // B
+    }
+    ctx.putImageData(imageData,0,0);
+    downloadBtn.style.display = "block";
+}
+
+function applyFilter() {
+    if(!imageFile) { alert("Please upload an image first"); return; }
+    // Demo filter: grayscale
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    let data = imageData.data;
+    for(let i=0; i<data.length; i+=4){
+        let avg = (data[i]+data[i+1]+data[i+2])/3;
+        data[i]=data[i+1]=data[i+2]=avg;
+    }
+    ctx.putImageData(imageData,0,0);
+    downloadBtn.style.display = "block";
+}
+
+function applyResize() {
+    if(!imageFile) { alert("Please upload an image first"); return; }
+    // Demo resize: shrink 50%
+    const tempCanvas = document.createElement("canvas");
+    const tempCtx = tempCanvas.getContext("2d");
+    tempCanvas.width = canvas.width / 2;
+    tempCanvas.height = canvas.height / 2;
+    tempCtx.drawImage(canvas,0,0,tempCanvas.width,tempCanvas.height);
+    canvas.width = tempCanvas.width;
+    canvas.height = tempCanvas.height;
+    ctx.drawImage(tempCanvas,0
